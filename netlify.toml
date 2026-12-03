@@ -1,0 +1,13 @@
+[build]
+  command = "npm run build"
+  publish = "netlify/dist/static"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+
+[dev]
+  framework = "#static"
+  publish = "netlify/dist/static"

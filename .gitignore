@@ -11,6 +11,8 @@
 
 # Generated builds and framework state
 /dist/
+.netlify/
+/netlify/dist/
 /.next/
 /.vinext/
 /out/

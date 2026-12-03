@@ -155,8 +155,10 @@ function detectImage(bytes) {
   throw new EditError('Choose a JPG, PNG, or WebP image.');
 }
 
-export async function uploadCover(bucket, file, alt) {
-  if (file.size > 8 * 1024 * 1024) throw new EditError('Choose an image under 8 MB.');
+export const defaultPhotoLimit = 8 * 1024 * 1024;
+
+export async function uploadCover(bucket, file, alt, photoLimit = defaultPhotoLimit) {
+  if (file.size > photoLimit) throw new EditError(`Choose an image under ${photoLimit / (1024 * 1024)} MB.`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const contentType = detectImage(bytes);
   const coverKey = crypto.randomUUID();
