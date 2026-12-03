@@ -1,0 +1,66 @@
+.studio { padding-block: clamp(2.25rem, 6vw, 4.2rem) clamp(4rem, 9vw, 7rem); }
+.studio-heading, .studio-row, .studio-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.studio-heading h1 { font-size: clamp(2.8rem, 6vw, 4.6rem); }
+.studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem clamp(.9rem, 4vw, 2.25rem);
+  margin: 1.6rem 0 2.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.studio-tabs a {
+  display: inline-flex;
+  align-items: center;
+  padding: .7rem 0;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+}
+.studio-tabs a[aria-current], .studio-tabs a:hover { color: var(--burgundy); border-color: var(--burgundy); }
+.studio-row h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
+.studio-row p { margin-top: .45rem; }
+.studio-list { list-style: none; margin: 1.3rem 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.studio-list li { padding: 1.15rem 0; border-bottom: 1px solid var(--rule); }
+.studio-list h3 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.studio-list h3 a { text-decoration: none; }
+.studio-list h3 a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.studio-status, .studio-help { font-size: .9rem; }
+.studio-status { margin-top: .35rem; }
+.studio-empty { border-top: 1px solid var(--rule); margin-top: 1.25rem; padding-top: 1.1rem; }
+.studio-notice { max-width: 50rem; margin: 1rem 0; padding: .8rem 1rem; background: var(--linen); border-left: 3px solid var(--burgundy); }
+.studio-error { background: #f4e0dc; }
+.studio-form { display: grid; gap: 1rem; max-width: 50rem; margin-top: 1.4rem; }
+.studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.studio-form fieldset { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--rule); }
+.studio-form legend { padding: 0 .35rem; color: var(--burgundy); font-weight: 600; }
+.studio-form fieldset .studio-field + .studio-field { margin-top: .9rem; }
+.studio-form .studio-date-grid .studio-field + .studio-field { margin-top: 0; }
+.studio-date-grid + .studio-field { margin-top: .9rem; }
+.studio-field label { display: block; font-weight: 600; }
+.studio-field input, .studio-field textarea, .studio-field select {
+  width: 100%;
+  margin-top: .35rem;
+  border: 1px solid #b99a91;
+  border-radius: .15rem;
+  color: var(--wine);
+  background: #fffdfa;
+  padding: .65rem .73rem;
+}
+.studio-field textarea { resize: vertical; }
+.studio-field select { appearance: none; padding-right: 1.9rem; }
+.studio-step + .studio-step { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.studio-current-image { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.studio-current-image img { max-height: 9rem; object-fit: cover; }
+.studio-checkbox { display: flex; align-items: center; gap: .5rem; }
+.studio-checkbox input { width: 1.05rem; height: 1.05rem; accent-color: var(--burgundy); }
+.studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.guide-request-email { font-weight: 600; overflow-wrap: anywhere; }
+.guide-pagination { margin-top: 1rem; }
+
+@media (max-width: 34rem) { .studio-grid { grid-template-columns: 1fr; } }
