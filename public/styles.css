@@ -204,13 +204,15 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 }
 
 .home-hero {
+  --gold-ombre-shape: ellipse 38% 80% at 66% 54%;
   padding-block: clamp(2.5rem, 4.2vw, 4.2rem) clamp(3.15rem, 5.1vw, 5rem);
   border-bottom: 1px solid var(--rule);
   background-color: var(--burgundy);
   background-image: radial-gradient(
-    ellipse closest-side at center,
-    color-mix(in srgb, var(--burgundy), var(--linen) 12%),
-    var(--burgundy)
+    var(--gold-ombre-shape),
+    var(--champagne),
+    color-mix(in oklab, var(--burgundy), var(--champagne) 55%) 32%,
+    var(--burgundy) 87%
   );
   color: var(--ivory);
 }
@@ -541,6 +543,7 @@ body:has(.home-hero) .site-nav > .nav-contact:hover {
 
 @media (max-width: 58rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
+  .home-hero { --gold-ombre-shape: ellipse 100% 54% at 50% 91%; }
   .home-hero-layout { grid-template-columns: 1fr; gap: clamp(1.9rem, 5vw, 3rem); }
   .home-hero h1 { font-size: clamp(2.6rem, 8.1vw, 4.2rem); }
   .home-hero-photo {
