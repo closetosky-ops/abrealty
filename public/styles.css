@@ -205,13 +205,13 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 
 .home-hero {
   --hero-edge-blur: clamp(3.75rem, 8vw, 7rem);
-  --hero-edge-spread: calc(var(--hero-edge-blur) / 5);
+  --hero-edge-spread: calc(var(--hero-edge-blur) / 4);
   padding-block: clamp(2.5rem, 5.2vw, 5.3rem) clamp(3.15rem, 5.7vw, 5.6rem);
   border-bottom: 1px solid var(--rule);
   background-color: var(--ivory);
   background-image: radial-gradient(ellipse at center, var(--ivory) 26%, var(--linen));
   box-shadow:
-    inset 0 0 calc(var(--hero-edge-blur) / 2) color-mix(in srgb, var(--wine) 54%, transparent),
+    inset 0 0 calc(var(--hero-edge-blur) / 2) color-mix(in srgb, var(--wine) 60%, transparent),
     inset 0 0 var(--hero-edge-blur) var(--hero-edge-spread) color-mix(in srgb, var(--burgundy) 93%, transparent);
   color: var(--wine);
 }
@@ -225,7 +225,8 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 .home-hero h1 { font-size: clamp(2.7rem, 4.45vw, 4.55rem); line-height: 1.04; }
 .home-hero h1 em { display: block; margin-top: .08em; color: var(--burgundy); }
 .home-hero .page-deck { max-width: 29rem; margin-block: 1.3rem 1.75rem; font-size: clamp(1rem, 1.35vw, 1.13rem); }
-.home-hero .button-primary:focus-visible { outline-color: var(--burgundy); }
+.home-hero .button-primary:focus-visible,
+.site-nav > .nav-contact:focus-visible { outline-color: var(--burgundy); }
 .home-hero .hero-actions .text-link { min-height: 3.15rem; }
 .home-hero-photo {
   padding: clamp(.5rem, 1vw, .85rem);
@@ -240,16 +241,6 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
   object-fit: cover;
   object-position: 50% 22%;
 }
-body:has(.home-hero) .site-nav > .nav-contact {
-  border-color: var(--rule);
-  background: transparent;
-  color: var(--wine);
-}
-body:has(.home-hero) .site-nav > .nav-contact:hover {
-  border-color: var(--burgundy);
-  background: var(--linen);
-}
-
 .work-layout {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr);
@@ -546,7 +537,7 @@ body:has(.home-hero) .site-nav > .nav-contact:hover {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .home-hero {
     --hero-edge-blur: clamp(1.75rem, 5.5vw, 3rem);
-    --hero-edge-spread: 0;
+    --hero-edge-spread: calc(var(--hero-edge-blur) / 20);
   }
   .home-hero-layout { grid-template-columns: 1fr; gap: clamp(1.9rem, 5vw, 3rem); }
   .home-hero h1 { font-size: clamp(2.6rem, 8.1vw, 4.2rem); }
