@@ -1,20 +1,22 @@
 import { eventHasEnded, formatEventDate, formatEventTime } from './events.js';
 import { articleBody, escapeHtml as h } from './html.js';
 import { getGuide } from './guides.js';
+import { seoHead } from './seo.js';
 
 const phone = '+13126311234';
 const displayPhone = '(312) 631-1234';
 const brokerLicense = '475221077';
 const instagram = 'https://www.instagram.com/closetosky/';
+const storyDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'America/Chicago' });
 
 const eventsPhoto = {
   file: 'chicagoland-events.webp', width: 1280, height: 853,
   alt: 'Candlelit table with white flowers and a burgundy runner beside city windows',
 };
 const eventIdeas = [
-  ['Christmas Ball', 'A chance to dress up, dance and celebrate the holidays together.'],
-  ['Mafia & game nights', 'Play Mafia, the social deduction game, or join a table for board and party games.'],
-  ['Community fundraisers', 'Meet neighbors and help raise funds for local nonprofits and community projects.'],
+  ['Holiday charity ball', 'An evening to dress up, dance and raise money for a local cause.'],
+  ['Mafia & game nights', 'A night of social deduction, board games and meeting new people.'],
+  ['Community fundraisers', 'Get together with neighbors and support local nonprofits and community projects.'],
 ];
 
 const portraits = {
@@ -186,14 +188,14 @@ function footer(journal, isEditor) {
   </footer>`;
 }
 
-export function layout({ title, description = '', active, journal = false, studio = false, isEditor = false, content }) {
+export function layout({ title, description = '', active, journal = false, studio = false, isEditor = false, content, seo, image, article }) {
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${h(description)}">
-  <meta name="robots" content="noindex, nofollow">
+  ${seoHead(title, description, seo && { ...seo, image, article })}
   <meta name="theme-color" content="#fdf8f1">
   <title>${h(title)}</title>
   <link rel="icon" href="/assets/icon.png" type="image/png">
@@ -202,7 +204,7 @@ export function layout({ title, description = '', active, journal = false, studi
   ${studio ? '<link rel="stylesheet" href="/studio.css">' : ''}
   <script src="/site.js" defer></script>
 </head>
-<body>
+<body${studio ? ' class="studio-page"' : ''}>
   <a class="skip-link" href="#main">Skip to content</a>
   ${navigation(active)}
   <main id="main" tabindex="-1">
@@ -223,8 +225,10 @@ function imageMarkup(image, eager = false) {
 function creditLine(story) {
   if (!story.credit) return '';
   if (typeof story.credit === 'string') return h(story.credit);
-  const { name, source, license, licenseUrl } = story.credit;
-  return `Photo by <a href="${h(source)}">${h(name)}</a> · <a href="${h(licenseUrl)}">${h(license)}</a> · Resized`;
+  const { name, source, license, licenseUrl, changes = 'Resized' } = story.credit;
+  const author = source ? `<a href="${h(source)}">${h(name || 'Photo source')}</a>` : h(name);
+  const terms = licenseUrl ? `<a href="${h(licenseUrl)}">${h(license || 'License')}</a>` : h(license);
+  return [name ? `Photo by ${author}` : author, terms, h(changes)].filter(Boolean).join(' · ');
 }
 
 function storyMeta(story) {
@@ -313,11 +317,13 @@ function contact() {
   </section>`;
 }
 
-export function homePage(services, stories, isEditor, listings = [], nextEvent = null) {
+export function homePage(services, stories, isEditor, listings = [], nextEvent = null, seo) {
   return layout({
     title: 'Anastasia Bohn | Chicagoland Real Estate',
     description: 'Anastasia Bohn is an Illinois real estate broker with Aleksa Realty Inc. Make a plan to buy or sell in Chicago and the suburbs.',
     content: home(services, stories, listings, nextEvent),
+    seo,
+    image: portraits.home,
     isEditor,
   });
 }
@@ -400,7 +406,7 @@ function home(services, stories, listings, nextEvent) {
   ${contact()}`;
 }
 
-export function aboutPage(isEditor) {
+export function aboutPage(isEditor, seo) {
   const content = `<section class="about about-profile section-space" aria-labelledby="profile-title">
     <div class="wrap about-layout">
       <div class="about-copy">
@@ -447,6 +453,8 @@ export function aboutPage(isEditor) {
   return layout({
     title: 'About Anastasia Bohn | Chicagoland Real Estate',
     description: 'Meet Anastasia Bohn, an Illinois real estate broker with Aleksa Realty Inc. and a background in sales leadership and journalism.',
+    seo,
+    image: portraits.about,
     active: 'about',
     content,
     isEditor,
@@ -498,7 +506,7 @@ function guideOffer(intent) {
   </section>`;
 }
 
-export function servicePage(service, intent, listings, isEditor) {
+export function servicePage(service, intent, listings, isEditor, seo) {
   const link = `/?intent=${intent}#contact`;
   const request = serviceInquiries[intent];
   const portrait = intent === 'sell' ? portraits.sell : portraits.buy;
@@ -539,7 +547,7 @@ export function servicePage(service, intent, listings, isEditor) {
   <section class="service-contact">
     <div class="wrap"><h2>Let’s make a plan.</h2><a class="button button-ivory" href="${link}">${h(service.link)}</a></div>
   </section>`;
-  return layout({ title: `${service.label} | Anastasia Bohn`, description: service.description, active: intent, content, isEditor });
+  return layout({ title: `${service.title} | Anastasia Bohn`, description: service.description, active: intent, content, isEditor, seo, image: portrait });
 }
 
 function placeFilter(stories) {
@@ -558,7 +566,7 @@ function placeFilter(stories) {
   </div>`;
 }
 
-export function journalPage(stories, isEditor) {
+export function journalPage(stories, isEditor, seo) {
   const content = `<section class="journal-masthead">
     <div class="wrap">
       <p class="label">Chicagoland &amp; Northwest Indiana</p>
@@ -583,20 +591,24 @@ export function journalPage(stories, isEditor) {
     </div>
   </section>`;
   return layout({
-    title: 'Live Here | Anastasia Bohn',
+    title: 'Live Here | Chicagoland Journal by Anastasia Bohn',
     description: 'An independent local journal covering history, architecture and culture in Chicago, the suburbs and Northwest Indiana.',
-    active: 'journal', journal: true, content, isEditor,
+    active: 'journal', journal: true, content, isEditor, seo, image: stories[0]?.image,
   });
 }
 
-export function storyPage(story, isEditor, draftEditorPath = '') {
+export function storyPage(story, isEditor, draftEditorPath = '', seo) {
   const location = storyMeta(story);
+  const date = Number.isFinite(Date.parse(story.publishedAt))
+    ? ` <span aria-hidden="true">·</span> <time datetime="${h(story.publishedAt)}">${storyDate.format(new Date(story.publishedAt))}</time>`
+    : '';
   const content = `${previewBanner(draftEditorPath)}<article class="journal-article">
     <header class="article-header wrap">
       <a class="text-link journal-back" href="/live-here/">Live Here</a>
       ${location ? `<p class="label">${location}</p>` : ''}
       <h1>${h(story.title)}</h1>
       <p class="page-deck">${h(story.description)}</p>
+      <p class="article-byline">By <a href="/about/">Anastasia Bohn</a>${date}</p>
     </header>
     ${story.image ? `<figure class="article-photo wrap">
       ${imageMarkup(story.image, true)}
@@ -618,6 +630,9 @@ export function storyPage(story, isEditor, draftEditorPath = '') {
     journal: true,
     content,
     isEditor,
+    seo,
+    image: story.image,
+    article: story,
   });
 }
 
@@ -641,13 +656,16 @@ function eventCards(events, past = false) {
     ${events.map(event => {
       const link = past && (event.recap || event.galleryUrl) ? 'View recap' : 'Event details';
       return `<li><article class="event-card">
-        <p class="event-card-date">${eventDates(event, true)}</p>
+        <p class="event-card-date">${eventDates(event, true)}${event.startTime ? `<span class="event-card-time">${h(formatEventTime(event.startTime))}</span>` : ''}</p>
         <div class="event-card-copy">
           ${event.category ? `<p class="label">${h(event.category)}</p>` : ''}
           <h3>${h(event.title)}</h3>
           <p>${h(event.description)}</p>
           ${event.location ? `<p class="event-card-location">${h(event.location)}</p>` : ''}
-          <a class="text-link" href="/events/${h(event.slug)}/" aria-label="${link} for ${h(event.title)}">${link}</a>
+          <div class="direct-links event-card-actions">
+            <a class="text-link" href="/events/${h(event.slug)}/" aria-label="${link} for ${h(event.title)}">${link}</a>
+            ${!past && event.rsvpUrl ? `<a class="button button-outline" href="${h(event.rsvpUrl)}" aria-label="RSVP for ${h(event.title)}">RSVP</a>` : ''}
+          </div>
         </div>
         ${event.image ? `<figure class="event-card-image">
           ${imageMarkup(event.image)}
@@ -658,16 +676,18 @@ function eventCards(events, past = false) {
   </ul>`;
 }
 
-export function eventsPage({ upcoming, past }, isEditor) {
-  const intro = 'Join me around Chicagoland for game nights, holiday celebrations and gatherings that support local causes.';
+export function eventsPage({ upcoming, past }, isEditor, seo) {
+  const intro = 'Game nights, holiday celebrations and gatherings that support local causes around Chicagoland.';
   const content = `<section class="hero event-hero" aria-labelledby="events-title">
     <div class="hero-copy">
       <p class="label">Chicagoland</p>
       <h1 id="events-title">Events</h1>
       <p class="hero-intro">${intro}</p>
       <div class="hero-actions">
-        <a class="button button-ivory" href="#upcoming">Upcoming events</a>
-        <a class="button button-light-outline" href="#past">Past events</a>
+        ${upcoming.length
+          ? '<a class="button button-primary" href="#upcoming">Upcoming events</a>'
+          : '<a class="button button-primary" href="#event-ideas">Event ideas</a>'}
+        <a class="button button-outline" href="#past">Past events</a>
       </div>
     </div>
     <figure class="hero-photo">${imageMarkup(eventsPhoto, true)}<figcaption>Illustrative event setting</figcaption></figure>
@@ -676,20 +696,22 @@ export function eventsPage({ upcoming, past }, isEditor) {
     <h2 id="upcoming-title">Upcoming events</h2>
     ${upcoming.length ? eventCards(upcoming) : '<p class="event-empty">No confirmed dates yet. Check here for dates and RSVP links.</p>'}
   </section>
-  ${!upcoming.length && !past.length ? `<section class="event-plans events-section" aria-labelledby="ideas-title">
+  <section class="event-plans events-section" id="event-ideas" aria-labelledby="ideas-title">
     <div class="wrap">
-      <h2 id="ideas-title">In the works</h2>
+      <h2 id="ideas-title">Event ideas</h2>
+      <p class="event-empty">These are ideas for future gatherings. Confirmed dates go under Upcoming events.</p>
       <ul class="event-ideas">${eventIdeas.map(([name, description]) => `<li><h3>${h(name)}</h3><p>${h(description)}</p></li>`).join('')}</ul>
+      <a class="text-link event-ideas-contact" href="sms:${phone}">Text me an event idea</a>
     </div>
-  </section>` : ''}
+  </section>
   <section id="past" class="wrap section-space events-section" aria-labelledby="past-title">
     <h2 id="past-title">Past events</h2>
     ${past.length ? eventCards(past, true) : '<p class="event-empty">Photos and recaps will appear here after events.</p>'}
   </section>`;
-  return layout({ title: 'Chicagoland Events | Anastasia Bohn', description: intro, active: 'events', content, isEditor });
+  return layout({ title: 'Chicagoland Events | Anastasia Bohn', description: intro, active: 'events', content, isEditor, seo, image: eventsPhoto });
 }
 
-export function eventPage(event, isEditor, draftEditorPath = '') {
+export function eventPage(event, isEditor, draftEditorPath = '', seo) {
   const past = eventHasEnded(event);
   const showRecap = past && (event.recap || event.galleryUrl);
   const content = `${previewBanner(draftEditorPath)}<article class="journal-article event-article">
@@ -718,5 +740,5 @@ export function eventPage(event, isEditor, draftEditorPath = '') {
       </section>` : ''}
     </div>` : ''}
   </article>`;
-  return layout({ title: `${event.title} | Anastasia Bohn Events`, description: event.description, active: 'events', content, isEditor });
+  return layout({ title: `${event.title} | Anastasia Bohn Events`, description: event.description, active: 'events', content, isEditor, seo, image: event.image });
 }

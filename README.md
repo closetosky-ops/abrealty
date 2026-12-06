@@ -2,6 +2,10 @@
 
 Source for Anastasia Bohn’s website, including Buy, Sell, Live Here, Events, About, and the owner’s Site editor.
 
+## Publish a Live Here story
+
+In **Site editor**, choose **Live Here stories → New story**. Add a title, a short description, the story, and its sources. When you use a licensed photo, enter the photographer, the original photo link, the license, and any changes you made to the photo. Choose **Save draft**, then **Preview story** to review it before publishing. Publishing adds the story to Live Here and the sitemap.
+
 ## Edit events on the current site
 
 Open Site editor and choose **Events → New event**. You can save a draft with just a name. When the date and description are ready, add any RSVP link, venue, charity, or photo you want to share and choose **Publish event**.
@@ -16,4 +20,6 @@ For the owner account, enable **Identity**, set registration to **Invite only**,
 
 Use `npm ci` to install the Netlify runtime packages and `npm run build` to prepare the assets locally. Start `netlify dev`, then run `netlify database migrations apply` in a second terminal to initialize the local database. Copy existing posts, uploaded photos, and guide requests through a private migration if you already have live data. The Netlify version publishes new stories through the owner’s Site editor. The ChatGPT story connection is associated with the original hosting setup.
 
-The original hosting build is in the repository’s `main` branch. The site requests that search engines skip indexing during review. Set the intended search visibility when launching.
+## Search visibility
+
+Netlify builds use the project's primary URL for canonical links, social previews, and the sitemap. If necessary, set `AB_SITE_URL` to the exact HTTPS origin of the custom domain in the build environment. Redeploy after configuring the domain, then open `/robots.txt` on the custom domain to confirm it lists `/sitemap.xml`. The sitemap includes public pages and published stories and events. Netlify preview URLs and the temporary Netlify address ask search engines to skip indexing. Submit the sitemap for the custom domain in Google Search Console when the site is ready.

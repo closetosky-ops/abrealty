@@ -5,6 +5,7 @@ import { splitEvents } from './events.js';
 import { sendGuide } from './guides.js';
 import { escapeHtml as h, htmlResponse } from './html.js';
 import { aboutPage, eventPage, eventsPage, homePage, journalPage, layout, servicePage, storyPage } from './render.js';
+import { robotsFile, sitemapFile } from './seo.js';
 
 function messagePage(title, message, status, link = '', isEditor = false) {
   return htmlResponse(layout({
@@ -55,6 +56,9 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
   const segments = url.pathname.split('/').filter(Boolean);
   const [section, slug] = segments;
   const isEditor = hasEditorAccess(env, user);
+  const origin = env.AB_SITE_ORIGIN;
+  const seo = origin ? { origin, indexable: env.AB_SITE_INDEXABLE === true && url.origin === origin } : null;
+  const pageSeo = path => seo && { ...seo, path };
 
   try {
     if (section === 'studio') {
@@ -73,6 +77,11 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
     }
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
 
+    if (url.pathname === '/robots.txt') return robotsFile(seo);
+    if (url.pathname === '/sitemap.xml' && seo) {
+      const [stories, events] = await Promise.all([publishedStories(env.DB), publishedEvents(env.DB)]);
+      return sitemapFile(origin, stories, [...events.upcoming, ...events.past]);
+    }
     if (section === 'media' && slug && segments.length === 2) return await media(env, slug, isEditor);
     if (segments.length === 0) {
       const [buy, sell, stories, listings, events] = await Promise.all([
@@ -82,30 +91,34 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
         activeListings(env.DB),
         publishedEvents(env.DB),
       ]);
-      return htmlResponse(homePage({ buy: buy.content, sell: sell.content }, stories, isEditor, listings, events.upcoming[0]));
+      return htmlResponse(homePage({ buy: buy.content, sell: sell.content }, stories, isEditor, listings, events.upcoming[0], pageSeo('/')));
     }
     if (section === 'about' && segments.length === 1) {
-      return htmlResponse(aboutPage(isEditor));
+      return htmlResponse(aboutPage(isEditor, pageSeo('/about/')));
     }
     if (segments.length === 1 && (section === 'buy' || section === 'sell')) {
       const [page, listings] = await Promise.all([
         readEntry(env.DB, 'page', section), section === 'buy' ? activeListings(env.DB) : [],
       ]);
-      return htmlResponse(servicePage(page.content, section, listings, isEditor));
+      return htmlResponse(servicePage(page.content, section, listings, isEditor, pageSeo(`/${section}/`)));
     }
     if (section === 'live-here' && segments.length === 1) {
-      return htmlResponse(journalPage(await publishedStories(env.DB), isEditor));
+      return htmlResponse(journalPage(await publishedStories(env.DB), isEditor, pageSeo('/live-here/')));
     }
     if (section === 'live-here' && segments.length === 2) {
       const story = await readEntry(env.DB, 'story', slug);
-      if (story?.status === 'published') return htmlResponse(storyPage(toStory(story), isEditor));
+      if (story?.status === 'published') {
+        return htmlResponse(storyPage(toStory(story), isEditor, '', pageSeo(`/live-here/${encodeURIComponent(story.slug)}/`)));
+      }
     }
     if (section === 'events' && segments.length === 1) {
-      return htmlResponse(eventsPage(await publishedEvents(env.DB), isEditor));
+      return htmlResponse(eventsPage(await publishedEvents(env.DB), isEditor, pageSeo('/events/')));
     }
     if (section === 'events' && segments.length === 2) {
       const entry = await readEntry(env.DB, 'event', slug);
-      if (entry?.status === 'published') return htmlResponse(eventPage(entry.content, isEditor));
+      if (entry?.status === 'published') {
+        return htmlResponse(eventPage(entry.content, isEditor, '', pageSeo(`/events/${encodeURIComponent(entry.slug)}/`)));
+      }
     }
     return notFound(isEditor);
   } catch (error) {

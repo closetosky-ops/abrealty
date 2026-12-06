@@ -34,6 +34,7 @@ const tabs = [
 const statusLabels = { draft: 'Draft', published: 'Published', hidden: 'Draft', active: 'For sale', sold: 'Sold' };
 const notices = { draft: 'Draft saved.', published: 'Story published.', event: 'Event published.', page: 'Page updated.', listing: 'Listing saved.' };
 const listingLimits = { title: 150, location: 150, price: 70, description: 1200, url: 1200, alt: 180 };
+const photoCreditLimits = { creditSource: 1200, creditLicense: 80, creditLicenseUrl: 1200, creditChanges: 180 };
 const pageLimits = {
   label: 45, title: 140, description: 620, teaser: 350, link: 45,
   step1Title: 110, step1Copy: 900, step2Title: 110, step2Copy: 900, step3Title: 110, step3Copy: 900,
@@ -89,7 +90,14 @@ function imageFields(entry, values, limits, photoLimit) {
       <input id="cover-photo" name="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="upload-help">
     </div>
     ${field('Image description', 'alt', values, {max: limits.alt, help: 'Describe the photo for readers who use a screen reader.'})}
-    ${limits.credit ? field('Photo credit', 'credit', values, {max: limits.credit}) : ''}
+    ${limits.credit ? `
+      ${field('Photographer or credit', 'credit', values, {max: limits.credit, help: 'Credit the creator and include the original link and reuse terms for licensed photos.'})}
+      ${field('Original photo link', 'creditSource', values, {max: photoCreditLimits.creditSource, type: 'url'})}
+      <div class="studio-grid">
+        ${field('Photo license', 'creditLicense', values, {max: photoCreditLimits.creditLicense})}
+        ${field('License link', 'creditLicenseUrl', values, {max: photoCreditLimits.creditLicenseUrl, type: 'url'})}
+      </div>
+      ${field('Changes to the photo', 'creditChanges', values, {max: photoCreditLimits.creditChanges, help: 'For example, “Cropped” or “Resized”.'})}` : ''}
   </fieldset>`;
 }
 
@@ -151,7 +159,11 @@ function entryValues(entry) {
   return {
     ...data,
     alt: data.image?.alt ?? '',
-    credit: typeof data.credit === 'string' ? data.credit : '',
+    credit: typeof data.credit === 'string' ? data.credit : data.credit?.name ?? '',
+    creditSource: data.credit?.source ?? '',
+    creditLicense: data.credit?.license ?? '',
+    creditLicenseUrl: data.credit?.licenseUrl ?? '',
+    creditChanges: data.credit?.changes ?? (data.credit?.source ? 'Resized' : ''),
     sourceText: storySourceText(data.sources),
     status: entry.status,
   };
@@ -159,7 +171,7 @@ function entryValues(entry) {
 
 function storyFields(entry, values, photoLimit) {
   return `${field('Title', 'title', values, {max: storyLimits.title, required: true})}
-    ${field('Short description', 'description', values, {max: storyLimits.description, rows: 2, help: 'This appears on the story card in Live Here.'})}
+    ${field('Short description', 'description', values, {max: storyLimits.description, rows: 2, help: 'Summarize the story in a sentence or two for its Live Here card and search description.'})}
     <div class="studio-grid">
       ${field('Topic', 'topic', values, {max: storyLimits.topic})}
       ${field('Location', 'location', values, {max: storyLimits.location})}
@@ -287,6 +299,18 @@ async function availableSlug(db, kind, title) {
   return await readEntry(db, kind, base) ? `${base}-${suffix}` : base;
 }
 
+function photoCredit(values) {
+  const { credit: name, creditSource, creditLicense: license, creditLicenseUrl, creditChanges: changes } = values;
+  if (!creditSource && !license && !creditLicenseUrl && !changes) return name || null;
+  return {
+    name,
+    source: creditSource ? linkUrl(creditSource) : '',
+    license,
+    licenseUrl: creditLicenseUrl ? linkUrl(creditLicenseUrl) : '',
+    changes,
+  };
+}
+
 async function saveFromForm(env, entry, path, form, values, limits) {
   if (String(entry.revision) !== values.revision) {
     throw new EditError('This item was updated on another device. Copy your edits before reloading the editor.', 409);
@@ -304,7 +328,9 @@ async function saveFromForm(env, entry, path, form, values, limits) {
   if (editableImage) {
     const file = form.get('cover');
     const image = values.removePhoto ? null : entry.content.image;
-    if (file && typeof file !== 'string' && file.size > 0) {
+    const replacing = file && typeof file !== 'string' && file.size > 0;
+    const credit = limits.credit && (replacing || (image && !image.file)) ? photoCredit(values) : null;
+    if (replacing) {
       if (!env.BUCKET) throw new Error('Media storage unavailable');
       uploaded = await uploadCover(env.BUCKET, file, values.alt || data.title, env.AB_SITE_PHOTO_LIMIT);
       coverKey = uploaded.coverKey;
@@ -313,8 +339,8 @@ async function saveFromForm(env, entry, path, form, values, limits) {
       data.image = image ? { ...image, alt: values.alt || image.alt } : null;
       if (!image) coverKey = null;
     }
-    if (kind === 'story' || kind === 'event') {
-      data.credit = data.image?.file ? entry.content.credit : data.image ? (values.credit || null) : null;
+    if (limits.credit) {
+      data.credit = data.image?.file ? entry.content.credit : credit;
     }
   }
 
@@ -333,7 +359,12 @@ async function editEntry(request, url, env, entry) {
   const photoLimit = env.AB_SITE_PHOTO_LIMIT ?? defaultPhotoLimit;
   if (request.method === 'GET') return editorPage(entry, url.pathname, entryValues(entry), message, photoLimit);
 
-  const limits = { page: pageLimits, story: storyLimits, event: eventLimits, listing: listingLimits }[entry.kind];
+  const limits = {
+    page: pageLimits,
+    story: { ...storyLimits, ...photoCreditLimits },
+    event: { ...eventLimits, ...photoCreditLimits },
+    listing: listingLimits,
+  }[entry.kind];
   let values = entryValues(entry);
   try {
     if (Number(request.headers.get('content-length')) > photoLimit + 2 * 1024 * 1024) {

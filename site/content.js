@@ -110,7 +110,13 @@ export async function readEntries(db, kind) {
 }
 
 export function toStory(entry) {
-  return { ...entry.content, slug: entry.slug, body: articleBody(entry.content.text) };
+  return {
+    ...entry.content,
+    slug: entry.slug,
+    body: articleBody(entry.content.text),
+    publishedAt: entry.published_at,
+    updatedAt: entry.updated_at,
+  };
 }
 
 export async function saveEntry(env, previous, status, content, coverKey, uploadedCover = null) {

@@ -2,6 +2,7 @@ import { getDeployStore, getStore } from '@netlify/blobs';
 import { getDatabase } from '@netlify/database';
 import { getUser } from '@netlify/identity';
 import guideAssets from '../dist/guides.mjs';
+import siteOrigin from '../dist/site-origin.mjs';
 import { serveSite } from '../../site/app.js';
 import { handleEditorAccount, editorUser, loginPath, signInCopy } from '../lib/identity.mjs';
 import { photoBinding, postgresBinding } from '../lib/storage.mjs';
@@ -19,10 +20,13 @@ export default async function website(request, context) {
 
   const production = getStore('abrealty-photos');
   const preview = context.deploy.context !== 'production';
+  const publicDomain = siteOrigin && !new URL(siteOrigin).hostname.endsWith('.netlify.app');
   const photos = preview ? photoBinding(getDeployStore('abrealty-photos'), production) : photoBinding(production);
   const env = {
     ...editorSettings,
     AB_SITE_PHOTO_LIMIT: 4 * 1024 * 1024,
+    AB_SITE_ORIGIN: siteOrigin,
+    AB_SITE_INDEXABLE: !preview && Boolean(publicDomain),
     DB: postgresBinding(getDatabase().pool),
     BUCKET: photos,
   };
