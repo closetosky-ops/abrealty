@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { siteOrigin } from '../site/seo.js';
 
 const projectPath = new URL('../', import.meta.url);
 const destination = new URL('netlify/dist/static/', projectPath);
@@ -20,4 +21,6 @@ const guides = Object.fromEntries(await Promise.all(Object.entries(files).map(as
   return [intent, `data:application/pdf;base64,${data.toString('base64')}`];
 })));
 await writeFile(new URL('netlify/dist/guides.mjs', projectPath), `export default ${JSON.stringify(guides)};\n`);
+const origin = siteOrigin(process.env.AB_SITE_URL || process.env.URL);
+await writeFile(new URL('netlify/dist/site-origin.mjs', projectPath), `export default ${JSON.stringify(origin)};\n`);
 console.log('Prepared Netlify static files and bundled PDF guides.');
