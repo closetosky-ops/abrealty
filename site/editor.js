@@ -1,4 +1,4 @@
-import { EditError, eventContent, linkUrl, readEntries, readEntry, saveEntry, storyContent, storyLimits, storySourceText, toStory, uploadCover } from './content.js';
+import { EditError, defaultPhotoLimit, eventContent, linkUrl, readEntries, readEntry, saveEntry, storyContent, storyLimits, storySourceText, toStory, uploadCover } from './content.js';
 import { eventLimits, formatEventDate } from './events.js';
 import { getGuide } from './guides.js';
 import { escapeHtml as h, htmlResponse, seeOther } from './html.js';
@@ -79,13 +79,13 @@ function statusSelect(value) {
   </div>`;
 }
 
-function imageFields(entry, values, limits) {
+function imageFields(entry, values, limits, photoLimit) {
   const image = entry.content.image;
   return `<fieldset><legend>${entry.kind === 'listing' ? 'Listing photo' : 'Cover photo'}</legend>
     ${image ? `<div class="studio-current-image"><img src="${h(image.src ?? `/assets/${image.file}`)}" alt="${h(image.alt)}" width="150">
       <label class="studio-checkbox"><input type="checkbox" name="removePhoto" value="1"${values.removePhoto ? ' checked' : ''}> Remove this photo</label></div>` : ''}
     <div class="studio-field"><label for="cover-photo">${image ? 'Replace photo' : 'Add photo'}</label>
-      <p class="studio-help" id="upload-help">JPG, PNG, or WebP, up to 8 MB.</p>
+      <p class="studio-help" id="upload-help">JPG, PNG, or WebP, up to ${photoLimit / (1024 * 1024)} MB.</p>
       <input id="cover-photo" name="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="upload-help">
     </div>
     ${field('Image description', 'alt', values, {max: limits.alt, help: 'Describe the photo for readers who use a screen reader.'})}
@@ -157,7 +157,7 @@ function entryValues(entry) {
   };
 }
 
-function storyFields(entry, values) {
+function storyFields(entry, values, photoLimit) {
   return `${field('Title', 'title', values, {max: storyLimits.title, required: true})}
     ${field('Short description', 'description', values, {max: storyLimits.description, rows: 2, help: 'This appears on the story card in Live Here.'})}
     <div class="studio-grid">
@@ -166,10 +166,10 @@ function storyFields(entry, values) {
     </div>
     ${field('Story', 'text', values, {max: storyLimits.text, rows: 15, help: 'Use a blank line between paragraphs. Start a heading with ## followed by a space.'})}
     ${field('Source links', 'sourceText', values, {max: storyLimits.sourceText, rows: 4, help: 'Add one source per line. Write the source name, a vertical bar, then the full web address.'})}
-    ${imageFields(entry, values, storyLimits)}`;
+    ${imageFields(entry, values, storyLimits, photoLimit)}`;
 }
 
-function listingFields(entry, values) {
+function listingFields(entry, values, photoLimit) {
   return `${field('Listing title or street address', 'title', values, {max: listingLimits.title, required: true})}
     <div class="studio-grid">
       ${field('City or area', 'location', values, {max: listingLimits.location})}
@@ -178,10 +178,10 @@ function listingFields(entry, values) {
     ${field('Description', 'description', values, {max: listingLimits.description, rows: 4})}
     ${field('Link to listing', 'url', values, {max: listingLimits.url, type: 'url'})}
     ${statusSelect(values.status)}
-    ${imageFields(entry, values, listingLimits)}`;
+    ${imageFields(entry, values, listingLimits, photoLimit)}`;
 }
 
-function eventFields(entry, values) {
+function eventFields(entry, values, photoLimit) {
   return `${field('Event name', 'title', values, {max: eventLimits.title, required: true})}
     ${field('Short description', 'description', values, {max: eventLimits.description, rows: 2, help: 'Required to publish. This appears on the event card.'})}
     ${field('Category', 'category', values, {max: eventLimits.category, help: 'For example, Fundraiser, Holiday ball or Game night.'})}
@@ -196,7 +196,7 @@ function eventFields(entry, values) {
     ${field('Charity or cause supported', 'beneficiary', values, {max: eventLimits.beneficiary})}
     ${field('RSVP link', 'rsvpUrl', values, {max: eventLimits.rsvpUrl, type: 'url', help: 'Visitors use this link to register.'})}
     ${field('Event details', 'details', values, {max: eventLimits.details, rows: 7, help: 'Use a blank line between paragraphs. Start a heading with ## followed by a space.'})}
-    ${imageFields(entry, values, eventLimits)}
+    ${imageFields(entry, values, eventLimits, photoLimit)}
     <fieldset><legend>After the event</legend>
       ${field('Recap', 'recap', values, {max: eventLimits.recap, rows: 5, help: 'Appears when the event moves to Past events.'})}
       ${field('Photo gallery link', 'galleryUrl', values, {max: eventLimits.galleryUrl, type: 'url'})}
@@ -221,7 +221,7 @@ function pageFields(values) {
   }).join('')}</fieldset>`;
 }
 
-function editorPage(entry, path, values, message, error = null) {
+function editorPage(entry, path, values, message, photoLimit, error = null) {
   const { kind, slug, status } = entry;
   const page = kind === 'page';
   const collection = collections[kind];
@@ -233,7 +233,7 @@ function editorPage(entry, path, values, message, error = null) {
       ? button(`Update published ${collection.singular}`, 'publish') + button('Move to drafts', 'draft', false)
       : button('Save draft', 'draft') + button(`Publish ${collection.singular}`, 'publish', false)
     : button(page ? 'Save page' : 'Save listing', 'save');
-  const fields = page ? pageFields(values) : { story: storyFields, listing: listingFields, event: eventFields }[kind](entry, values);
+  const fields = page ? pageFields(values) : { story: storyFields, listing: listingFields, event: eventFields }[kind](entry, values, photoLimit);
   return studio(page ? slug : kind, title, `
     <div class="studio-row"><h2>${title}</h2><div class="studio-actions">
       ${collection?.publicPath && slug !== 'new' && status === 'draft' ? `<a class="text-link" href="${h(path)}preview/">Preview ${collection.singular}</a>` : ''}
@@ -306,7 +306,7 @@ async function saveFromForm(env, entry, path, form, values, limits) {
     const image = values.removePhoto ? null : entry.content.image;
     if (file && typeof file !== 'string' && file.size > 0) {
       if (!env.BUCKET) throw new Error('Media storage unavailable');
-      uploaded = await uploadCover(env.BUCKET, file, values.alt || data.title);
+      uploaded = await uploadCover(env.BUCKET, file, values.alt || data.title, env.AB_SITE_PHOTO_LIMIT);
       coverKey = uploaded.coverKey;
       data.image = uploaded.image;
     } else {
@@ -330,19 +330,22 @@ function emptyEntry(kind) {
 
 async function editEntry(request, url, env, entry) {
   const message = notices[url.searchParams.get('saved')];
-  if (request.method === 'GET') return editorPage(entry, url.pathname, entryValues(entry), message);
+  const photoLimit = env.AB_SITE_PHOTO_LIMIT ?? defaultPhotoLimit;
+  if (request.method === 'GET') return editorPage(entry, url.pathname, entryValues(entry), message, photoLimit);
 
   const limits = { page: pageLimits, story: storyLimits, event: eventLimits, listing: listingLimits }[entry.kind];
   let values = entryValues(entry);
   try {
-    if (Number(request.headers.get('content-length')) > 10 * 1024 * 1024) throw new EditError('Choose an image under 8 MB.', 413);
+    if (Number(request.headers.get('content-length')) > photoLimit + 2 * 1024 * 1024) {
+      throw new EditError(`Choose an image under ${photoLimit / (1024 * 1024)} MB.`, 413);
+    }
     const form = await request.formData();
     values = readFormValues(form, limits);
     return await saveFromForm(env, entry, url.pathname, form, values, limits);
   } catch (error) {
-    if (error instanceof EditError) return editorPage(entry, url.pathname, values, null, error);
+    if (error instanceof EditError) return editorPage(entry, url.pathname, values, null, photoLimit, error);
     console.error('Site editor save failed', error);
-    return editorPage(entry, url.pathname, values, null, new EditError('The save could not be confirmed. Your text is still here. Check the editor before trying again.', 503));
+    return editorPage(entry, url.pathname, values, null, photoLimit, new EditError('The save could not be confirmed. Your text is still here. Check the editor before trying again.', 503));
   }
 }
 

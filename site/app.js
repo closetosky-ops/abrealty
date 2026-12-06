@@ -44,7 +44,13 @@ async function publishedEvents(db) {
     .map(({ content, slug }) => ({ ...content, slug })));
 }
 
-export async function serveSite(request, env, user, signInPath, guideAssets = {}) {
+const chatGPTEditor = {
+  instruction: 'Use the ChatGPT account that owns this website.',
+  label: 'Sign in with ChatGPT',
+  denied: 'Open the editor using the ChatGPT account that owns this site.',
+};
+
+export async function serveSite(request, env, user, signInPath, guideAssets = {}, editor = chatGPTEditor) {
   const url = new URL(request.url);
   const segments = url.pathname.split('/').filter(Boolean);
   const [section, slug] = segments;
@@ -53,10 +59,10 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
   try {
     if (section === 'studio') {
       if (!user) {
-        return messagePage('Sign in to the site editor', 'Use the ChatGPT account that owns this website.', 401,
-          `<p class="page-deck"><a class="button button-primary" href="${h(signInPath)}" target="_top">Sign in with ChatGPT</a></p>`);
+        return messagePage('Sign in to the site editor', editor.instruction, 401,
+          `<p class="page-deck"><a class="button button-primary" href="${h(signInPath)}" target="_top">${h(editor.label)}</a></p>`);
       }
-      if (!isEditor) return messagePage('Editor access is for the site owner', 'Open the editor using the ChatGPT account that owns this site.', 403);
+      if (!isEditor) return messagePage('Editor access is for the site owner', editor.denied, 403);
       if (request.method === 'POST' && request.headers.get('origin') !== url.origin) {
         return messagePage('Open the site editor to save', 'Open the editor directly and submit your edit again.', 403, '', true);
       }
