@@ -205,15 +205,10 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 
 .home-hero {
   --portrait-fade: linear-gradient(to right, transparent, #000 clamp(4.5rem, 9vw, 10rem));
-  background:
-    radial-gradient(ellipse at 13% 3%, #765063, transparent 62%),
-    linear-gradient(112deg, #624051 7%, #6b4859 66%);
+  background-image: radial-gradient(ellipse at 13% 3%,
+    color-mix(in srgb, var(--burgundy), var(--linen) 8%), transparent 62%);
 }
-.home-hero .label, .home-hero h1 em { color: #f4dcc1; }
-.home-hero .hero-intro { color: #faf0e9; }
-.home-hero .button-ivory { background-color: #f0e2d2; }
-.home-hero .button-ivory:hover { background-color: var(--ivory); }
-.home-hero .button-light-outline { border-color: rgb(216 183 142 / 70%); }
+.home-hero h1 em, .home-hero .hero-intro { color: var(--linen); }
 .home-hero .hero-photo img {
   object-position: 50% 0%;
   -webkit-mask-image: var(--portrait-fade);
