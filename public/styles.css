@@ -204,15 +204,27 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 }
 
 .home-hero {
-  --hero-edge-blur: clamp(3.75rem, 8vw, 7rem);
-  --hero-edge-spread: calc(var(--hero-edge-blur) / 4);
+  --hero-edge-solid: clamp(.5rem, 1.2vw, 1.125rem);
+  --hero-edge-fade: clamp(5rem, 11.5vw, 10.75rem);
+  --hero-edge-midpoint: calc(var(--hero-edge-fade) * .55);
+  --hero-edge-soft-stop: calc(var(--hero-edge-fade) * .83);
+  --hero-edge-tint: color-mix(in srgb, var(--burgundy) 37%, transparent);
+  --hero-edge-soft-tint: color-mix(in srgb, var(--burgundy) 8%, transparent);
+  --hero-edge-stops:
+    var(--burgundy) var(--hero-edge-solid),
+    var(--hero-edge-tint) var(--hero-edge-midpoint),
+    var(--hero-edge-soft-tint) var(--hero-edge-soft-stop),
+    transparent var(--hero-edge-fade) calc(100% - var(--hero-edge-fade)),
+    var(--hero-edge-soft-tint) calc(100% - var(--hero-edge-soft-stop)),
+    var(--hero-edge-tint) calc(100% - var(--hero-edge-midpoint)),
+    var(--burgundy) calc(100% - var(--hero-edge-solid));
   padding-block: clamp(2.5rem, 5.2vw, 5.3rem) clamp(3.15rem, 5.7vw, 5.6rem);
   border-bottom: 1px solid var(--rule);
   background-color: var(--ivory);
-  background-image: radial-gradient(ellipse at center, var(--ivory) 26%, var(--linen));
-  box-shadow:
-    inset 0 0 calc(var(--hero-edge-blur) / 2) color-mix(in srgb, var(--wine) 60%, transparent),
-    inset 0 0 var(--hero-edge-blur) var(--hero-edge-spread) color-mix(in srgb, var(--burgundy) 93%, transparent);
+  background-image:
+    linear-gradient(to right, var(--hero-edge-stops)),
+    linear-gradient(to bottom, var(--hero-edge-stops)),
+    radial-gradient(ellipse at center, var(--ivory) 26%, var(--linen));
   color: var(--wine);
 }
 .home-hero-layout {
@@ -536,8 +548,8 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 @media (max-width: 58rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .home-hero {
-    --hero-edge-blur: clamp(1.75rem, 5.5vw, 3rem);
-    --hero-edge-spread: calc(var(--hero-edge-blur) / 20);
+    --hero-edge-solid: clamp(.25rem, 1.3vw, .65rem);
+    --hero-edge-fade: clamp(1.7rem, 7vw, 3.4rem);
   }
   .home-hero-layout { grid-template-columns: 1fr; gap: clamp(1.9rem, 5vw, 3rem); }
   .home-hero h1 { font-size: clamp(2.6rem, 8.1vw, 4.2rem); }
