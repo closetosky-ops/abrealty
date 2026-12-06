@@ -329,17 +329,18 @@ export function homePage(services, stories, isEditor, listings = [], nextEvent =
 }
 
 function home(services, stories, listings, nextEvent) {
-  return `<section class="hero home-hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="label">Chicagoland Real Estate</p>
-      <h1 id="hero-title">Find your place <em>in Chicagoland.</em></h1>
-      <p class="hero-intro">I’m Anastasia Bohn, an Illinois real estate broker with Aleksa Realty Inc. I’ll help you narrow your home search or make a plan to sell.</p>
-      <div class="hero-actions">
-        <a class="button button-ivory" href="/buy/">Buy a home</a>
-        <a class="button button-light-outline" href="/sell/">Sell my home</a>
+  return `<section class="home-hero" aria-labelledby="hero-title">
+    <div class="wrap home-hero-layout">
+      <div class="home-hero-copy">
+        <h1 id="hero-title">Find your place <em>in Chicagoland.</em></h1>
+        <p class="page-deck">I’m Anastasia Bohn, an Illinois real estate broker with Aleksa Realty Inc. I’ll help you narrow your home search or make a plan to sell.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/buy/">Buy a home</a>
+          <a class="text-link" href="/sell/">Sell my home</a>
+        </div>
       </div>
+      <figure class="home-hero-photo">${imageMarkup(portraits.home, true)}</figure>
     </div>
-    <figure class="hero-photo">${imageMarkup(portraits.home, true)}</figure>
   </section>
 
   ${listingsSection(listings, 2)}
