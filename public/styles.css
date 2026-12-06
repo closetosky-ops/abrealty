@@ -204,17 +204,19 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 }
 
 .home-hero {
-  --hero-fade-direction: 96deg;
-  --hero-fade-start: 42%;
+  --hero-shade-radius: clamp(25rem, 39vw, 37rem);
+  --hero-shade-position: max(24%, calc(50% - 21rem)) 48%;
   padding-block: clamp(2.5rem, 4.2vw, 4.2rem) clamp(3.15rem, 5.1vw, 5rem);
   border-bottom: 1px solid var(--rule);
   background-color: var(--burgundy);
   background-image:
-    linear-gradient(
-      var(--hero-fade-direction),
-      color-mix(in srgb, var(--wine) 77%, transparent),
-      color-mix(in srgb, var(--burgundy) 77%, transparent) var(--hero-fade-start),
-      transparent 96%
+    radial-gradient(
+      circle var(--hero-shade-radius) at var(--hero-shade-position),
+      color-mix(in srgb, var(--wine) 94%, transparent),
+      color-mix(in srgb, var(--burgundy) 91%, transparent) 40%,
+      color-mix(in srgb, var(--burgundy) 68%, transparent) 64%,
+      color-mix(in srgb, var(--burgundy) 26%, transparent) 84%,
+      transparent
     ),
     radial-gradient(ellipse at 76% 58%, var(--linen), var(--ivory));
   color: var(--ivory);
@@ -547,7 +549,10 @@ body:has(.home-hero) .site-nav > .nav-contact:hover {
 
 @media (max-width: 58rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
-  .home-hero { --hero-fade-direction: to bottom; --hero-fade-start: 46%; }
+  .home-hero {
+    --hero-shade-radius: clamp(22rem, 75vw, 38rem);
+    --hero-shade-position: min(48%, 17.5rem) clamp(10.5rem, 32vw, 12rem);
+  }
   .home-hero-layout { grid-template-columns: 1fr; gap: clamp(1.9rem, 5vw, 3rem); }
   .home-hero h1 { font-size: clamp(2.6rem, 8.1vw, 4.2rem); }
   .home-hero-photo {
