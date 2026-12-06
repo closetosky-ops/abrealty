@@ -323,7 +323,7 @@ export function homePage(services, stories, isEditor, listings = [], nextEvent =
 }
 
 function home(services, stories, listings, nextEvent) {
-  return `<section class="hero" aria-labelledby="hero-title">
+  return `<section class="hero home-hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="label">Chicagoland Real Estate</p>
       <h1 id="hero-title">Find your place <em>in Chicagoland.</em></h1>
