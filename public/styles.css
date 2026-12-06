@@ -206,6 +206,13 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 .home-hero {
   padding-block: clamp(2.5rem, 4.2vw, 4.2rem) clamp(3.15rem, 5.1vw, 5rem);
   border-bottom: 1px solid var(--rule);
+  background-color: var(--burgundy);
+  background-image: radial-gradient(
+    ellipse closest-side at center,
+    color-mix(in srgb, var(--burgundy), var(--linen) 12%),
+    var(--burgundy)
+  );
+  color: var(--ivory);
 }
 .home-hero-layout {
   display: grid;
@@ -214,13 +221,14 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
   gap: clamp(2.35rem, 6.5vw, 6rem);
 }
 .home-hero h1 { font-size: clamp(2.7rem, 4.45vw, 4.55rem); line-height: 1.04; }
-.home-hero h1 em { display: block; margin-top: .08em; color: var(--burgundy); }
+.home-hero h1 em { display: block; margin-top: .08em; color: var(--champagne); }
 .home-hero .page-deck { max-width: 29rem; margin-block: 1.3rem 1.75rem; font-size: clamp(1rem, 1.35vw, 1.13rem); }
+.home-hero .button-ivory:focus-visible { outline-color: var(--ivory); }
 .home-hero .hero-actions .text-link { min-height: 3.15rem; }
 .home-hero-photo {
   padding: clamp(.5rem, 1vw, .85rem);
   border: 1px solid var(--champagne);
-  background: linear-gradient(115deg, var(--ivory), var(--linen) 76%);
+  background: color-mix(in srgb, var(--linen) 9%, transparent);
 }
 .home-hero-photo img {
   width: 100%;
