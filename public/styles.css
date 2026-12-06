@@ -204,14 +204,19 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 }
 
 .home-hero {
+  --hero-fade-direction: 96deg;
+  --hero-fade-start: 42%;
   padding-block: clamp(2.5rem, 4.2vw, 4.2rem) clamp(3.15rem, 5.1vw, 5rem);
   border-bottom: 1px solid var(--rule);
   background-color: var(--burgundy);
-  background-image: radial-gradient(
-    ellipse closest-side at center,
-    color-mix(in srgb, var(--burgundy), var(--linen) 12%),
-    var(--burgundy)
-  );
+  background-image:
+    linear-gradient(
+      var(--hero-fade-direction),
+      color-mix(in srgb, var(--wine) 77%, transparent),
+      color-mix(in srgb, var(--burgundy) 77%, transparent) var(--hero-fade-start),
+      transparent 96%
+    ),
+    radial-gradient(ellipse at 76% 58%, var(--linen), var(--ivory));
   color: var(--ivory);
 }
 .home-hero-layout {
@@ -221,14 +226,15 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
   gap: clamp(2.35rem, 6.5vw, 6rem);
 }
 .home-hero h1 { font-size: clamp(2.7rem, 4.45vw, 4.55rem); line-height: 1.04; }
-.home-hero h1 em { display: block; margin-top: .08em; color: var(--champagne); }
+.home-hero h1 em { display: block; margin-top: .08em; }
 .home-hero .page-deck { max-width: 29rem; margin-block: 1.3rem 1.75rem; font-size: clamp(1rem, 1.35vw, 1.13rem); }
 .home-hero .button-ivory:focus-visible { outline-color: var(--ivory); }
 .home-hero .hero-actions .text-link { min-height: 3.15rem; }
 .home-hero-photo {
   padding: clamp(.5rem, 1vw, .85rem);
   border: 1px solid var(--champagne);
-  background: color-mix(in srgb, var(--linen) 9%, transparent);
+  border-color: color-mix(in srgb, var(--wine) 30%, var(--champagne));
+  background: color-mix(in srgb, var(--ivory) 32%, transparent);
 }
 .home-hero-photo img {
   width: 100%;
@@ -541,6 +547,7 @@ body:has(.home-hero) .site-nav > .nav-contact:hover {
 
 @media (max-width: 58rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
+  .home-hero { --hero-fade-direction: to bottom; --hero-fade-start: 46%; }
   .home-hero-layout { grid-template-columns: 1fr; gap: clamp(1.9rem, 5vw, 3rem); }
   .home-hero h1 { font-size: clamp(2.6rem, 8.1vw, 4.2rem); }
   .home-hero-photo {
