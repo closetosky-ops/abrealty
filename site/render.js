@@ -21,16 +21,16 @@ const eventIdeas = [
 
 const portraits = {
   home: {
-    file: 'anastasia-home-portrait.webp', width: 1122, height: 1402,
-    alt: 'Anastasia Bohn holding the edge of her glasses',
-  },
-  about: {
     file: 'anastasia-about-portrait.webp', width: 1182, height: 1331,
     alt: 'Portrait of Anastasia Bohn in a white ruffled blouse',
   },
-  buy: {
+  about: {
     file: 'anastasia-buyer-portrait.webp', width: 1086, height: 1448,
     alt: 'Anastasia Bohn holding a patterned coffee mug',
+  },
+  buy: {
+    file: 'anastasia-home-portrait.webp', width: 1122, height: 1402,
+    alt: 'Anastasia Bohn holding the edge of her glasses',
   },
   sell: {
     file: 'anastasia-seller-portrait.webp', width: 1086, height: 1448,
@@ -331,15 +331,15 @@ export function homePage(services, stories, isEditor, listings = [], nextEvent =
 function home(services, stories, listings, nextEvent) {
   return `<section class="home-hero" aria-labelledby="hero-title">
     <div class="wrap home-hero-layout">
+      <figure class="home-hero-photo">${imageMarkup(portraits.home, true)}</figure>
       <div class="home-hero-copy">
         <h1 id="hero-title">Find your place <em>in Chicagoland.</em></h1>
         <p class="page-deck">I’m Anastasia Bohn, an Illinois real estate broker with Aleksa Realty Inc. I’ll help you narrow your home search or make a plan to sell.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="/buy/">Buy a home</a>
+          <a class="button button-ivory" href="/buy/">Buy a home</a>
           <a class="text-link" href="/sell/">Sell my home</a>
         </div>
       </div>
-      <figure class="home-hero-photo">${imageMarkup(portraits.home, true)}</figure>
     </div>
   </section>
 
