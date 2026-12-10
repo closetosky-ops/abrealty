@@ -13,6 +13,13 @@ const seedStories = new Map(initialStories.map(({ slug, body, ...content }) => [
   },
 }]));
 
+// Keep approved, licensed photographs on our own domain. Keys are the original
+// reviewed source URLs; the stored story and its source/credit fields stay intact.
+// Add only approved public photos, with the original image saved in public/assets/.
+const hostedStoryCovers = new Map([
+  ['https://upload.wikimedia.org/wikipedia/commons/9/94/Court_of_Honor_1893_World_Fair.jpeg', '/assets/live-here-court-of-honor-1893.jpg'],
+]);
+
 export class EditError extends Error {
   constructor(message, status = 422) {
     super(message);
@@ -110,8 +117,11 @@ export async function readEntries(db, kind) {
 }
 
 export function toStory(entry) {
+  const image = entry.content.image;
+  const localCover = entry.status === 'published' ? hostedStoryCovers.get(image?.src) : undefined;
   return {
     ...entry.content,
+    ...(localCover ? { image: { ...image, src: localCover } } : {}),
     slug: entry.slug,
     body: articleBody(entry.content.text),
     publishedAt: entry.published_at,
