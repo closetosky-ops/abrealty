@@ -6,6 +6,7 @@ import { sendGuide } from './guides.js';
 import { escapeHtml as h, htmlResponse } from './html.js';
 import { aboutPage, eventPage, eventsPage, homePage, journalPage, layout, servicePage, storyPage } from './render.js';
 import { robotsFile, sitemapFile } from './seo.js';
+import { journalEntries, journalEntry } from './publication-sync.js';
 
 function messagePage(title, message, status, link = '', isEditor = false) {
   return htmlResponse(layout({
@@ -32,7 +33,7 @@ async function media(env, key, isEditor) {
 }
 
 async function publishedStories(db) {
-  return (await readEntries(db, 'story')).filter(entry => entry.status === 'published').map(toStory);
+  return (await journalEntries(db, readEntries)).filter(entry => entry.status === 'published').map(toStory);
 }
 
 async function activeListings(db) {
@@ -106,7 +107,7 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
       return htmlResponse(journalPage(await publishedStories(env.DB), isEditor, pageSeo('/live-here/')));
     }
     if (section === 'live-here' && segments.length === 2) {
-      const story = await readEntry(env.DB, 'story', slug);
+      const story = await journalEntry(env.DB, slug);
       if (story?.status === 'published') {
         return htmlResponse(storyPage(toStory(story), isEditor, '', pageSeo(`/live-here/${encodeURIComponent(story.slug)}/`)));
       }

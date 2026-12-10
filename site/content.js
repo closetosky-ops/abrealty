@@ -148,7 +148,7 @@ export async function saveEntry(env, previous, status, content, coverKey, upload
 
 export async function isPublishedCover(db, key) {
   const entry = await db.prepare(`SELECT 1 AS visible FROM site_entries WHERE cover_key = ?
-    AND ((kind IN ('story', 'event') AND status = 'published') OR (kind = 'listing' AND status = 'active')) LIMIT 1`)
+    AND ((kind IN ('story', 'event', 'connector-story') AND status = 'published') OR (kind = 'listing' AND status = 'active')) LIMIT 1`)
     .bind(key).first();
   return Boolean(entry);
 }
