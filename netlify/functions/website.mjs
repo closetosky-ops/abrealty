@@ -4,7 +4,6 @@ import { getUser } from '@netlify/identity';
 import guideAssets from '../dist/guides.mjs';
 import siteOrigin from '../dist/site-origin.mjs';
 import { serveSite } from '../../site/app.js';
-import { receivePublication } from '../../site/publication-sync.js';
 import { handleEditorAccount, editorUser, loginPath, signInCopy } from '../lib/identity.mjs';
 import { photoBinding, postgresBinding } from '../lib/storage.mjs';
 
@@ -31,9 +30,5 @@ export default async function website(request, context) {
     DB: postgresBinding(getDatabase().pool),
     BUCKET: photos,
   };
-  if (new URL(request.url).pathname === '/api/live-here-publication/') {
-    if (preview) return new Response(null, { status: 404 });
-    return receivePublication(request, env);
-  }
   return serveSite(request, env, editorUser(await getUser()), loginPath, guideAssets, signInCopy);
 }
