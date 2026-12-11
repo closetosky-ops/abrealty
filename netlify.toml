@@ -11,3 +11,7 @@
 [dev]
   framework = "#static"
   publish = "netlify/dist/static"
+
+[functions.live-here-publication]
+  external_node_modules = ["sharp"]
+  included_files = ["node_modules/sharp/**/*", "node_modules/@img/sharp-linux-*/**/*", "node_modules/@img/sharp-libvips-linux-*/**/*"]

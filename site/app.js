@@ -20,16 +20,36 @@ function notFound(isEditor = false) {
   return messagePage('Page not found', 'Try the menu above to find the page you’re looking for.', 404, '', isEditor);
 }
 
-async function media(env, key, isEditor) {
+async function media(request, env, key, isEditor) {
   if (!/^[0-9a-f-]{36}$/.test(key) || !env.BUCKET) return new Response(null, { status: 404 });
-  if (!isEditor && !(await isPublishedCover(env.DB, key))) return new Response(null, { status: 404 });
+  // Authorization is checked even on conditional GETs, so a withdrawn cover
+  // does not remain publicly available from a shared or browser cache.
+  if (!isEditor && !(await isPublishedCover(env.DB, key))) {
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+  }
   const object = await env.BUCKET.get(key);
-  if (!object) return new Response(null, { status: 404 });
-  return new Response(object.body, { headers: {
+  if (!object) return new Response(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+  const headers = {
     'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': isEditor ? 'private, no-store' : 'private, no-cache, must-revalidate',
     'X-Content-Type-Options': 'nosniff',
-  } });
+  };
+  // Stored cover keys are unique and immutable. A public visitor can reuse
+  // the decoded image only after the server checks that it is still published.
+  if (!isEditor) {
+    const etag = `"${key}"`;
+    headers.ETag = etag;
+    if (request.headers.get('If-None-Match')?.split(',').map(value => value.trim())
+      .some(value => value === etag || value === 'W/' + etag || value === '*')) {
+      await object.body?.cancel?.().catch(() => {});
+      return new Response(null, { status: 304, headers });
+    }
+  }
+  if (request.method === 'HEAD') {
+    await object.body?.cancel?.().catch(() => {});
+    return new Response(null, { headers });
+  }
+  return new Response(object.body, { headers });
 }
 
 async function publishedStories(db) {
@@ -76,6 +96,9 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
     if (section === 'guides' && segments.length === 2) {
       return (await sendGuide(request, url, env.DB, slug, guideAssets[slug])) ?? notFound(isEditor);
     }
+    if (section === 'media' && slug && segments.length === 2 && ['GET', 'HEAD'].includes(request.method)) {
+      return await media(request, env, slug, isEditor);
+    }
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
 
     if (url.pathname === '/robots.txt') return robotsFile(seo);
@@ -83,7 +106,6 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
       const [stories, events] = await Promise.all([publishedStories(env.DB), publishedEvents(env.DB)]);
       return sitemapFile(origin, stories, [...events.upcoming, ...events.past]);
     }
-    if (section === 'media' && slug && segments.length === 2) return await media(env, slug, isEditor);
     if (segments.length === 0) {
       const [buy, sell, stories, listings, events] = await Promise.all([
         readEntry(env.DB, 'page', 'buy'),

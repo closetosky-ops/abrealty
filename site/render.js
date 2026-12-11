@@ -224,11 +224,12 @@ function imageMarkup(image, eager = false) {
 
 function creditLine(story) {
   if (!story.credit) return '';
-  if (typeof story.credit === 'string') return h(story.credit);
+  const optimization = story.image?.webOptimized ? ' · Web display copy resized/compressed only.' : '';
+  if (typeof story.credit === 'string') return h(story.credit) + optimization;
   const { name, source, license, licenseUrl, changes = 'Resized' } = story.credit;
   const author = source ? `<a href="${h(source)}">${h(name || 'Photo source')}</a>` : h(name);
   const terms = licenseUrl ? `<a href="${h(licenseUrl)}">${h(license || 'License')}</a>` : h(license);
-  return [name ? `Photo by ${author}` : author, terms, h(changes)].filter(Boolean).join(' · ');
+  return [name ? `Photo by ${author}` : author, terms, h(changes)].filter(Boolean).join(' · ') + optimization;
 }
 
 function storyMeta(story) {
