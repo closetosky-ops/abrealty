@@ -533,6 +533,99 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
 .event-recap h2:first-child { margin-top: 0; }
 .event-recap .button { margin-top: 1rem; }
 
+.workshop-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding-block: .7rem;
+}
+.workshop-languages { display: flex; flex-wrap: wrap; gap: .35rem; }
+.workshop-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  padding-inline: .72rem;
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.workshop-languages a:hover, .workshop-languages a[aria-current] {
+  background: var(--linen);
+  border-color: var(--rule);
+}
+.workshop-hero {
+  padding-block: clamp(2.8rem, 6vw, 5.6rem);
+  background: linear-gradient(130deg, var(--wine), var(--burgundy));
+  color: var(--ivory);
+}
+.workshop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr);
+  align-items: start;
+  gap: clamp(1.75rem, 5vw, 5rem);
+}
+.workshop-hero .label { color: var(--champagne); }
+.workshop-hero h1 {
+  margin-top: .65rem;
+  font-size: clamp(2.5rem, 6.1vw, 5.3rem);
+}
+.workshop-subtitle {
+  margin-top: .8rem;
+  font: italic clamp(1.45rem, 3.2vw, 2.4rem)/1.22 var(--serif);
+  color: var(--champagne);
+}
+.workshop-intro { margin-top: 1.15rem; max-width: 51ch; }
+.workshop-event-language { margin-top: .85rem; font-size: .94rem; font-weight: 600; }
+.workshop-hero .hero-actions { margin-top: 1.5rem; }
+.workshop-details {
+  border: 1px solid var(--champagne);
+  align-self: center;
+  padding: clamp(1.15rem, 2.7vw, 2.2rem);
+}
+.workshop-details dl { margin: 0; display: grid; gap: .95rem; }
+.workshop-details dt { color: var(--champagne); font-size: .84rem; font-weight: 600; }
+.workshop-details dd { margin: .15rem 0 0; font-size: 1.12rem; }
+.workshop-details dd span { display: block; font-size: .9rem; margin-top: .18rem; }
+.workshop-lead { margin-top: .85rem; max-width: 62ch; }
+.workshop-agenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem clamp(1.3rem, 5vw, 4rem);
+  margin: 1.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.workshop-agenda li { border-top: 1px solid var(--rule); padding-top: .9rem; }
+.workshop-agenda p { margin-top: .6rem; max-width: 45ch; }
+.workshop-host { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); align-items: center; }
+.workshop-host img {
+  width: 100%;
+  max-width: 23rem;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 29%;
+  border: 1px solid var(--rule);
+}
+.workshop-bio { margin-top: 1.15rem; }
+.workshop-bio h3 { margin-top: .4rem; }
+.workshop-bio h3 + p { margin-top: .65rem; max-width: 56ch; }
+.workshop-bio .text-link { margin-top: .35rem; }
+.workshop-guests { margin-top: 1.1rem; padding-top: .85rem; border-top: 1px solid var(--rule); }
+.workshop-language-note { font-weight: 600; color: var(--burgundy); }
+.workshop-form { background: var(--linen); border: 1px solid var(--rule); }
+.workshop-form-help { margin: .1rem 0 .9rem; font-size: .9rem; }
+.workshop-form-error { margin-bottom: .8rem; font-weight: 600; color: var(--burgundy); }
+.workshop-form input[aria-invalid] { border-color: var(--burgundy); }
+.workshop-faq { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); }
+.workshop-faq details { border-top: 1px solid var(--rule); }
+.workshop-faq details:last-child { border-bottom: 1px solid var(--rule); }
+.workshop-faq summary { padding: .9rem 0; cursor: pointer; font-weight: 600; }
+.workshop-faq details p { padding-bottom: .95rem; }
+
 @media (max-width: 58rem) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .home-hero {
@@ -587,6 +680,9 @@ section[id], #main { scroll-margin-top: calc(var(--header-height) + 1.15rem); }
   .about-layout, .service-hero-layout, .process-layout, .journal-about-inner, .guide-layout { grid-template-columns: 1fr; }
   .home-events-inner, .event-ideas, .event-card, .event-card:has(.event-card-image) { grid-template-columns: 1fr; }
   .event-ideas p { max-width: 36ch; }
+  .workshop-grid, .workshop-agenda { grid-template-columns: 1fr; }
+  .workshop-hero h1 { font-size: clamp(2.5rem, 9.2vw, 4.5rem); }
+  .workshop-host img { max-width: 16rem; }
   .about-profile .about-layout { grid-template-areas: "introduction" "portrait"; gap: 2rem; }
   .about-photo { max-width: 21rem; }
   .footer-row { align-items: start; flex-direction: column; }

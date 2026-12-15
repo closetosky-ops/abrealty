@@ -1,5 +1,6 @@
 import { hasEditorAccess } from './account.js';
 import { isPublishedCover, readEntries, readEntry, toStory } from './content.js';
+import { dreamDrawDo, serveDreamDrawDo } from './dream-draw-do.js';
 import { handleStudio } from './editor.js';
 import { splitEvents } from './events.js';
 import { sendGuide } from './guides.js';
@@ -62,8 +63,9 @@ async function activeListings(db) {
 
 async function publishedEvents(db) {
   const entries = await readEntries(db, 'event');
-  return splitEvents(entries.filter(entry => entry.status === 'published')
-    .map(({ content, slug }) => ({ ...content, slug })));
+  const events = entries.filter(entry => entry.status === 'published' && entry.slug !== dreamDrawDo.slug)
+    .map(({ content, slug }) => ({ ...content, slug }));
+  return splitEvents([...events, dreamDrawDo]);
 }
 
 const chatGPTEditor = {
@@ -98,6 +100,9 @@ export async function serveSite(request, env, user, signInPath, guideAssets = {}
     }
     if (section === 'media' && slug && segments.length === 2 && ['GET', 'HEAD'].includes(request.method)) {
       return await media(request, env, slug, isEditor);
+    }
+    if (section === 'events' && slug === dreamDrawDo.slug && segments.length === 2) {
+      return await serveDreamDrawDo(request, url, env.DB, isEditor, seo);
     }
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
 
