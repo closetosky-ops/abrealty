@@ -139,6 +139,7 @@ function workshopPage(lang, isEditor, seo, { ended, joined, error, values = {} }
           <h1 lang="en">${dreamDrawDo.title}</h1>
           <p class="workshop-subtitle">${h(t.subtitle)}</p>
           <p class="workshop-intro">${h(t.description)}</p>
+          <p class="workshop-event-language">${h(t.eventLanguage)}</p>
           <div class="hero-actions">
             ${ended ? '' : `<a class="button button-ivory" href="#registration">${h(t.saveInterest)}</a>`}
             <a class="button button-light-outline" href="#agenda">${h(t.agendaLink)}</a>
@@ -150,7 +151,6 @@ function workshopPage(lang, isEditor, seo, { ended, joined, error, values = {} }
             <div><dt>${h(t.place)}</dt><dd>${h(t.region)}<span>${h(t.locationNote)}</span></dd></div>
             <div><dt>${h(t.admission)}</dt><dd>${ticketPrice}</dd></div>
           </dl>
-          <p>${h(t.eventLanguage)}</p>
         </div>
       </div>
     </header>
