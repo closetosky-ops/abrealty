@@ -32,6 +32,11 @@ export function seoHead(title, description, seo) {
     `<meta property="og:description" content="${h(description)}">`,
     `<meta property="og:url" content="${h(url)}">`,
   );
+  if (seo.alternates) {
+    for (const [language, path] of Object.entries(seo.alternates)) {
+      tags.push(`<link rel="alternate" hreflang="${h(language)}" href="${h(new URL(path, seo.origin).href)}">`);
+    }
+  }
   if (photoUrl) {
     tags.push(
       `<meta property="og:image" content="${h(photoUrl)}">`,

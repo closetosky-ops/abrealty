@@ -1,4 +1,5 @@
 import { EditError, defaultPhotoLimit, eventContent, linkUrl, readEntries, readEntry, saveEntry, storyContent, storyLimits, storySourceText, toStory, uploadCover } from './content.js';
+import { dreamDrawDo } from './dream-draw-do.js';
 import { eventLimits, formatEventDate } from './events.js';
 import { getGuide } from './guides.js';
 import { escapeHtml as h, htmlResponse, seeOther } from './html.js';
@@ -40,6 +41,7 @@ const pageLimits = {
   step1Title: 110, step1Copy: 900, step2Title: 110, step2Copy: 900, step3Title: 110, step3Copy: 900,
 };
 const requestDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Chicago' });
+const requestsPerPage = 25;
 
 function studio(selected, title, content, status = 200) {
   const links = tabs.map(([key, label, href]) => `<a href="${href}"${key === selected ? ' aria-current="location"' : ''}>${label}</a>`).join(' ');
@@ -106,7 +108,10 @@ function listEntries(kind, entries, message) {
   return studio(kind, heading, `${banner(message)}
     <div class="studio-row"><div><h2>${heading}</h2>
       ${help ? `<p>${help}</p>` : ''}</div>
-      <a class="button button-primary" href="${editPath}new/">New ${singular}</a>
+      <div class="studio-actions">
+        ${kind === 'event' ? '<a class="button button-outline" href="/studio/event-interest/">DREAM. DRAW. DO. signups</a>' : ''}
+        <a class="button button-primary" href="${editPath}new/">New ${singular}</a>
+      </div>
     </div>
     ${entries.length ? `<ul class="studio-list">${entries.map(entry => {
       const path = `${editPath}${h(entry.slug)}/`;
@@ -128,26 +133,50 @@ function listEntries(kind, entries, message) {
     }).join('')}</ul>` : `<p class="studio-empty">${empty}</p>`}`);
 }
 
-async function listGuideRequests(db, url) {
-  const pageSize = 25;
+function requestPage(url) {
   const requestedPage = Number(url.searchParams.get('page') ?? '1');
-  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage < 1e10 ? requestedPage : 1;
-  const { results } = await db.prepare(`SELECT email, guide, requested_at FROM guide_requests
-    ORDER BY requested_at DESC, guide, email LIMIT ? OFFSET ?`).bind(pageSize + 1, (page - 1) * pageSize).all();
-  const more = results.length > pageSize;
-  const path = '/studio/guide-requests/';
+  return Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage < 1e10 ? requestedPage : 1;
+}
+
+function requestPagination(path, page, more, label) {
   const previous = page === 2 ? path : `${path}?page=${page - 1}`;
+  return page > 1 || more ? `<nav class="studio-actions guide-pagination" aria-label="${h(label)}">
+    ${page > 1 ? `<a class="button button-outline" href="${previous}">Newer requests</a>` : ''}
+    ${more ? `<a class="button button-outline" href="${path}?page=${page + 1}">Older requests</a>` : ''}
+  </nav>` : '';
+}
+
+async function listGuideRequests(db, url) {
+  const page = requestPage(url);
+  const { results } = await db.prepare(`SELECT email, guide, requested_at FROM guide_requests
+    ORDER BY requested_at DESC, guide, email LIMIT ? OFFSET ?`).bind(requestsPerPage + 1, (page - 1) * requestsPerPage).all();
 
   return studio('guide-requests', 'Guide requests', `
     <div class="studio-row"><div><h2>Guide requests</h2><p>Email addresses from your Buy and Sell downloads.</p></div></div>
-    ${results.length ? `<ul class="studio-list">${results.slice(0, pageSize).map(request => `<li>
+    ${results.length ? `<ul class="studio-list">${results.slice(0, requestsPerPage).map(request => `<li>
       <div><p class="guide-request-email">${h(request.email)}</p><p class="studio-status">${h(getGuide(request.guide)?.label ?? 'Checklist')}</p></div>
       <time class="studio-status" datetime="${h(request.requested_at)}">${h(requestDate.format(new Date(request.requested_at)))}</time>
     </li>`).join('')}</ul>` : '<p class="studio-empty">Guide requests will appear here.</p>'}
-    ${page > 1 || more ? `<nav class="studio-actions guide-pagination" aria-label="Guide request pages">
-      ${page > 1 ? `<a class="button button-outline" href="${previous}">Newer requests</a>` : ''}
-      ${more ? `<a class="button button-outline" href="${path}?page=${page + 1}">Older requests</a>` : ''}
-    </nav>` : ''}`);
+    ${requestPagination('/studio/guide-requests/', page, results.length > requestsPerPage, 'Guide request pages')}`);
+}
+
+async function listEventInterest(db, url) {
+  const page = requestPage(url);
+  const { results } = await db.prepare(`SELECT name, email, locale, requested_at FROM event_interest
+    WHERE event_slug = ? ORDER BY requested_at DESC, email LIMIT ? OFFSET ?`)
+    .bind(dreamDrawDo.slug, requestsPerPage + 1, (page - 1) * requestsPerPage).all();
+
+  return studio('event', 'DREAM. DRAW. DO. signups', `
+    <div class="studio-row">
+      <div><h2>DREAM. DRAW. DO. signups</h2><p>Guests who asked to hear when tickets go on sale.</p></div>
+      <a class="text-link" href="/studio/events/">Back to events</a>
+    </div>
+    ${results.length ? `<ul class="studio-list">${results.slice(0, requestsPerPage).map(signup => `<li>
+      <div><h3>${h(signup.name)}</h3><p class="guide-request-email">${h(signup.email)}</p>
+        <p class="studio-status">${signup.locale === 'uk' ? 'Ukrainian' : 'English'}</p></div>
+      <time class="studio-status" datetime="${h(signup.requested_at)}">${h(requestDate.format(new Date(signup.requested_at)))}</time>
+    </li>`).join('')}</ul>` : '<p class="studio-empty">Event signups will appear here.</p>'}
+    ${requestPagination('/studio/event-interest/', page, results.length > requestsPerPage, 'Event signup pages')}`);
 }
 
 function entryValues(entry) {
@@ -296,6 +325,7 @@ async function availableSlug(db, kind, title) {
   const base = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').slice(0, 72).replace(/^-+|-+$/g, '');
   if (!base || base === 'new') return `${kind}-${suffix}`;
+  if (kind === 'event' && base === dreamDrawDo.slug) return `${base}-${suffix}`;
   return await readEntry(db, kind, base) ? `${base}-${suffix}` : base;
 }
 
@@ -404,6 +434,9 @@ export async function handleStudio(request, url, env, sections) {
   }
   if (request.method === 'GET' && tab === 'guide-requests' && sections.length === 1) {
     return listGuideRequests(env.DB, url);
+  }
+  if (request.method === 'GET' && tab === 'event-interest' && sections.length === 1) {
+    return listEventInterest(env.DB, url);
   }
   if (slug && kind) {
     const entry = slug === 'new' ? emptyEntry(kind) : await readEntry(env.DB, kind, slug);

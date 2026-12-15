@@ -147,50 +147,66 @@ export const initialServices = {
   },
 };
 
-function navigation(active) {
+const pageChrome = {
+  en: {
+    home: 'Anastasia Bohn, home', menu: 'Menu', navigation: 'Main navigation',
+    buy: 'Buy', sell: 'Sell', events: 'Events', about: 'About', contact: 'Let’s talk',
+    skip: 'Skip to content', tagline: 'A luxury feel for every deal',
+    broker: 'Illinois Real Estate Broker · IL License #', editor: 'Site editor',
+  },
+  uk: {
+    home: 'Anastasia Bohn, головна сторінка', menu: 'Меню', navigation: 'Головна навігація',
+    buy: 'Купівля', sell: 'Продаж', events: 'Події', about: 'Про мене', contact: 'Зв’язатися',
+    skip: 'Перейти до вмісту', tagline: 'Вишуканий підхід до кожної угоди',
+    broker: 'Брокерка з нерухомості штату Іллінойс · Ліцензія № ', editor: 'Редактор сайту',
+  },
+};
+
+function navigation(active, words) {
   const links = [
-    ['Buy', '/buy/', 'buy'], ['Sell', '/sell/', 'sell'], ['Live Here', '/live-here/', 'journal'],
-    ['Events', '/events/', 'events'], ['About', '/about/', 'about'],
+    [words.buy, '/buy/', 'buy'], [words.sell, '/sell/', 'sell'], ['Live Here', '/live-here/', 'journal'],
+    [words.events, '/events/', 'events'], [words.about, '/about/', 'about'],
   ];
 
   return `<header class="site-header" id="site-header">
     <div class="wrap header-row">
-      <a class="brand" href="/" aria-label="Anastasia Bohn, home">
+      <a class="brand" href="/" aria-label="${words.home}">
         <img src="/assets/anastasia-light.svg" width="349" height="64" alt="Anastasia Bohn">
       </a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>
-        <span class="menu-icon" aria-hidden="true"></span> Menu
+        <span class="menu-icon" aria-hidden="true"></span> ${words.menu}
       </button>
-      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <nav class="site-nav" id="site-nav" aria-label="${words.navigation}">
         ${links.map(([label, href, key]) => `<a href="${href}"${active && key === active ? ' aria-current="location"' : ''}>${label}</a>`).join('\n        ')}
-        <a class="button button-primary nav-contact" href="/#contact">Let’s talk</a>
+        <a class="button button-primary nav-contact" href="/#contact">${words.contact}</a>
       </nav>
     </div>
   </header>`;
 }
 
-function footer(journal, isEditor) {
+function footer(journal, isEditor, words) {
   return `<footer class="site-footer">
     <div class="wrap footer-row">
       <div>
-        <a class="brand footer-brand" href="/" aria-label="Anastasia Bohn, home">
+        <a class="brand footer-brand" href="/" aria-label="${words.home}">
           <img src="/assets/anastasia-dark.svg" width="349" height="64" alt="Anastasia Bohn" loading="lazy">
         </a>
-        ${journal ? '' : '<p class="brand-tagline">A luxury feel for every deal</p>'}
+        ${journal ? '' : `<p class="brand-tagline">${words.tagline}</p>`}
       </div>
       <div class="footer-details">
         ${journal
           ? '<p>Live Here is Anastasia Bohn’s local journal.</p><a href="/live-here/#about-journal">About the journal</a>'
-          : `<p>Illinois Real Estate Broker · IL License #${brokerLicense}</p><p class="brokerage">Aleksa Realty Inc.</p><a href="tel:${phone}">${displayPhone}</a>`}
-        ${isEditor ? '<a href="/studio/">Site editor</a>' : ''}
+          : `<p>${words.broker}${brokerLicense}</p><p class="brokerage">Aleksa Realty Inc.</p><a href="tel:${phone}">${displayPhone}</a>`}
+        ${isEditor ? `<a href="/studio/">${words.editor}</a>` : ''}
       </div>
     </div>
   </footer>`;
 }
 
-export function layout({ title, description = '', active, journal = false, studio = false, isEditor = false, content, seo, image, article }) {
+export function layout({ title, description = '', active, journal = false, studio = false, isEditor = false, lang = 'en', content, seo, image, article }) {
+  const words = pageChrome[lang];
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -205,12 +221,12 @@ export function layout({ title, description = '', active, journal = false, studi
   <script src="/site.js" defer></script>
 </head>
 <body${studio ? ' class="studio-page"' : ''}>
-  <a class="skip-link" href="#main">Skip to content</a>
-  ${navigation(active)}
+  <a class="skip-link" href="#main">${words.skip}</a>
+  ${navigation(active, words)}
   <main id="main" tabindex="-1">
     ${content}
   </main>
-  ${footer(journal, isEditor)}
+  ${footer(journal, isEditor, words)}
 </body>
 </html>\n`;
 }
@@ -679,7 +695,7 @@ function eventCards(events, past = false) {
 }
 
 export function eventsPage({ upcoming, past }, isEditor, seo) {
-  const intro = 'Game nights, holiday celebrations and gatherings that support local causes around Chicagoland.';
+  const intro = 'Women’s workshops, game nights, holiday celebrations and gatherings that support local causes around Chicagoland.';
   const content = `<section class="hero event-hero" aria-labelledby="events-title">
     <div class="hero-copy">
       <p class="label">Chicagoland</p>
